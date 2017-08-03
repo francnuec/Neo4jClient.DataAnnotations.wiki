@@ -65,6 +65,32 @@ With annotations:
         .Return(user => user.As<User>())
         .Results
 
+## Get specific user by multiple criteria
+
+This Cypher:
+
+    MATCH (user:User)
+    WHERE user.Id = 1234 AND user.Age = 21
+    RETURN user
+
+Is this C#:
+
+    graphClient.Cypher
+        .Match("(user:User)")
+        .Where((User user) => user.Id == 1234)
+        .AndWhere((User user) => user.Age == 21)
+        .Return(user => user.As<User>())
+        .Results
+
+With annotations:
+
+    graphClient.Cypher
+        .Match(path => path.Pattern<User>("user")
+        .Constrain(user => user.Id == 1234
+        && user.Age == 21))
+        .Return(user => user.As<User>())
+        .Results
+
 ## Get a user, and the count of their friends
 
 This Cypher:
@@ -124,6 +150,37 @@ With annotations:
             Friends = friend.CollectAs<User>()
         })
         .Results
+
+## Get users of the same age as another user
+
+This Cypher:
+
+    MATCH (user:User), (ageMate:User)
+    WHERE user.Id = 123, ageMate.Age = user.Age
+    RETURN COLLECT(ageMate) AS ageMates
+
+Is this C#:
+
+    graphClient.Cypher
+        .Match("(user:User)", "(ageMate:User)")
+        .Where((User user) => user.Id == 123)
+        .AndWhere((User ageMate, User user) => ageMate.Age == user.Age)
+        .Return((ageMate) => new {
+	        AgeMates = ageMate.CollectAs<User>()
+        })
+        .Results;
+
+With annotations:
+
+    graphClient.Cypher
+        .Match(path => path.Pattern<User>("user")
+        .Constrain(user => user.Id == 123), 
+        path2 => path2.Pattern<User>("ageMate")
+        .Constrain(ageMate => ageMate.Age == Vars.Get<User>("user").Age))
+        .Return((ageMate) => new {
+	        AgeMates = ageMate.CollectAs<User>()
+        })
+        .Results;
 
 ## Create a user
 
@@ -238,10 +295,8 @@ Is this C#:
 With annotations:
 
     graphClient.Cypher
-        .Match(path => path.Pattern<User>("user1")
-        .Constrain(user => user.Id == 123), 
-        path2 => path2.Pattern<User>("user2")
-        .Constrain(user => user.Id == 456))
+        .Match(path => path.Pattern<User>("user1").Constrain(user => user.Id == 123), 
+        path2 => path2.Pattern<User>("user2").Constrain(user => user.Id == 456))
         .Create(path => path.Pattern((User user1) => user1.Friends, "user2"))
         .ExecuteWithoutResults();
 
@@ -265,10 +320,8 @@ Is this C#:
 With annotations:
 
     graphClient.Cypher
-        .Match(path => path.Pattern<User>("user1")
-        .Constrain(user => user.Id == 123), 
-        path2 => path2.Pattern<User>("user2")
-        .Constrain(user => user.Id == 456))
+        .Match(path => path.Pattern<User>("user1").Constrain(user => user.Id == 123), 
+        path2 => path2.Pattern<User>("user2").Constrain(user => user.Id == 456))
         .CreateUnique(path => path.Pattern((User user1) => user1.Friends, "user2"))
         .ExecuteWithoutResults();
 
@@ -458,7 +511,8 @@ With annotations:
     graphClient.Cypher
         .Match(path => path.Pattern<User>("user")
         .Constrain(user => user.Id == 1234))
-        .WithPattern(out var friendsPattern, path => path.Pattern<User>((User user) => user.Friends, "friend"))
+        .WithPattern(out var friendsPattern, 
+	        path => path.Pattern<User>((User user) => user.Friends, "friend"))
         .With($"user, size({friendsPattern}) as numberOfFriends")
         .Call("apoc.map.setKey(user, 'numberOfFriends', numberOfFriends)")
         .Yield("value AS userWithFriends")
@@ -466,36 +520,5 @@ With annotations:
             User = userWithFriends.As<User>()
         })
         .Results
-
-## Get users of the same age as another user
-
-This Cypher:
-
-    MATCH (user:User), (ageMate:User)
-    WHERE user.Id = 123, ageMate.Age = user.Age
-    RETURN COLLECT(ageMate) AS ageMates
-
-Is this C#:
-
-    graphClient.Cypher
-        .Match("(user:User)", "(ageMate:User)")
-        .Where((User user) => user.Id == 123)
-        .AndWhere((User ageMate, User user) => ageMate.Age == user.Age)
-        .Return((ageMate) => new {
-	        AgeMates = ageMate.CollectAs<User>()
-        })
-        .Results;
-
-With annotations:
-
-    graphClient.Cypher
-        .Match(path => path.Pattern<User>("user")
-        .Constrain(user => user.Id == 123), 
-        path2 => path2.Pattern<User>("ageMate")
-        .Constrain(ageMate => ageMate.Age == Vars.Get<User>("user").Age))
-        .Return((ageMate) => new {
-	        AgeMates = ageMate.CollectAs<User>()
-        })
-        .Results;
 
 > Written with [StackEdit](https://stackedit.io/).
