@@ -1,6 +1,4 @@
-# Examples
-
-Most of the examples on this page were copied from the [Neo4jClient examples wiki page](https://github.com/Readify/Neo4jClient/wiki/cypher-examples). The aim is to show how you can write same sample queries with annotations.
+Here are more examples. Most of the examples on this page were copied from the [Neo4jClient examples wiki page](https://github.com/Readify/Neo4jClient/wiki/cypher-examples). The aim is to show how you can write same sample queries with annotations.
 
 ## User class
 
