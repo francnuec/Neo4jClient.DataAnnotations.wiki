@@ -36,7 +36,7 @@ Is this C#:
 
 With annotations:
 
-    graphClient.Cypher
+    annotationsContext.Cypher
         .Match(path => path.Pattern<User>("user"))
         .Return(user => user.As<User>())
         .Results
@@ -59,7 +59,7 @@ Is this C#:
 
 With annotations:
 
-    graphClient.Cypher
+    annotationsContext.Cypher
         .Match(path => path.Pattern<User>("user")
         .Constrain(user => user.Id == 1234))
         .Return(user => user.As<User>())
@@ -84,7 +84,7 @@ Is this C#:
 
 With annotations:
 
-    graphClient.Cypher
+    annotationsContext.Cypher
         .Match(path => path.Pattern<User>("user")
         .Constrain(user => user.Id == 1234
         && user.Age == 21))
@@ -112,7 +112,7 @@ Is this C#:
 
 With annotations:
 
-    graphClient.Cypher
+    annotationsContext.Cypher
         .OptionalMatch(path => path.Pattern((User user) => user.Friends, "friend")
         .Constrain(user => user.Id == 1234))
         .Return((user, friend) => new {
@@ -142,7 +142,7 @@ Is this C#:
 
 With annotations:
 
-    graphClient.Cypher
+    annotationsContext.Cypher
         .OptionalMatch(path => path.Pattern((User user) => user.Friends, "friend")
         .Constrain(user => user.Id == 1234))
         .Return((user, friend) => new {
@@ -172,7 +172,7 @@ Is this C#:
 
 With annotations:
 
-    graphClient.Cypher
+    annotationsContext.Cypher
         .Match(path => path.Pattern<User>("user")
         .Constrain(user => user.Id == 123), 
         path2 => path2.Pattern<User>("ageMate")
@@ -203,7 +203,7 @@ And is this C#:
 And with annotations:
 
     var newUser = new User { Id = 456, Name = "Jim" };
-    graphClient.Cypher
+    annotationsContext.Cypher
         .Create(path => path.Pattern<User>("user")
         .Prop(() => newUser))
         .ExecuteWithoutResults();
@@ -240,7 +240,7 @@ And is this C#:
 And with annotations:
 
     var newUser = new User { Id = 456, Name = "Jim" };
-    graphClient.Cypher
+    annotationsContext.Cypher
         .Merge(path => path.Pattern<User>("user")
         .Constrain(user => user.Id == 456))
         .OnCreate()
@@ -268,7 +268,7 @@ Is this C#:
 With annotations:
 
     var newUser = new User { Id = 456, Name = "Jim" };
-    graphClient.Cypher
+    annotationsContext.Cypher
         .Match(path => path.Pattern<User>("inviter")
         .Constrain(inviter => inviter.Id == 123))
         .Create(path => path.Pattern((User inviter) => inviter.Invitees, "invitee")
@@ -294,7 +294,7 @@ Is this C#:
 
 With annotations:
 
-    graphClient.Cypher
+    annotationsContext.Cypher
         .Match(path => path.Pattern<User>("user1").Constrain(user => user.Id == 123), 
         path2 => path2.Pattern<User>("user2").Constrain(user => user.Id == 456))
         .Create(path => path.Pattern((User user1) => user1.Friends, "user2"))
@@ -319,7 +319,7 @@ Is this C#:
 
 With annotations:
 
-    graphClient.Cypher
+    annotationsContext.Cypher
         .Match(path => path.Pattern<User>("user1").Constrain(user => user.Id == 123), 
         path2 => path2.Pattern<User>("user2").Constrain(user => user.Id == 456))
         .CreateUnique(path => path.Pattern((User user1) => user1.Friends, "user2"))
@@ -344,7 +344,7 @@ Is this C#:
 
 With annotations:
 
-    graphClient.Cypher
+    annotationsContext.Cypher
         .Match(path => path.Pattern<User>("user")
         .Constrain(user => user.Id == 123))
         .Set((User user) => user.Age == 25)
@@ -373,7 +373,7 @@ Is this C#:
 
 With annotations:
 
-    graphClient.Cypher
+    annotationsContext.Cypher
         .Match(path => path.Pattern<User>("user")
         .Constrain(user => user.Id == 123))
         .Set("user", () => new User { Id = 123, Age = 25, Email = "tatham@oddie.com.au" })
@@ -397,7 +397,7 @@ Is this C#:
 
 With annotations:
 
-    graphClient.Cypher
+    annotationsContext.Cypher
         .Match(path => path.Pattern<User>("user")
         .Constrain(user => user.Id == 123))
         .Delete("user")
@@ -421,7 +421,7 @@ Is this C#:
 
 With annotations:
 
-    graphClient.Cypher
+    annotationsContext.Cypher
         .Match(path => path.Pattern<User>("user", "r", null)
         .Constrain(user => user.Id == 123))
         .Delete("r, user")
@@ -445,7 +445,7 @@ Is this C#:
 
 With annotations:
 
-    graphClient.Cypher
+    annotationsContext.Cypher
         .Match(path => path.Pattern<User>("user")
         .Constrain(user => user.Id == 1234))
         .Return(user => user.Labels())
@@ -472,7 +472,7 @@ Is this C#:
 
 With annotations:
 
-    graphClient.Cypher
+    annotationsContext.Cypher
         .Match(path => path.Pattern<User>("user")
         .Constrain(user => user.Id == 1234))
         .Return(user => new {
@@ -508,7 +508,7 @@ Is this C#:
 
 With annotations:
 
-    graphClient.Cypher
+    annotationsContext.Cypher
         .Match(path => path.Pattern<User>("user")
         .Constrain(user => user.Id == 1234))
         .WithPattern(out var friendsPattern, 
